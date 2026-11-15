@@ -1,11 +1,11 @@
 # ローカル dbt 学習環境
 
-Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt-analytics-engineering-certification-prep-hands-on/)の学習を進めるためのリポジトリです。
+Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt-analytics-engineering-certification-prep-hands-on/)の学習を進めるための環境を構築するためのリポジトリです。
 
-動画教材を保存しているわけではなく、動画教材を進めるための実行環境を再現しているリポジトリで、上記のUdemyのコースでは、データウェアハウスとしてSnowflake、データ取得元としてS3を使用しています。ただ、動画教材の内容が非常に充実している一方で、Snowflakeの30日間の無料枠では収まりきらないため、ここでは代わりに、Docker の PostgreSQL をデータウェアハウスとして、 S3から取得しているEthereum 風のデータジェネレーターを代わりに利用することで、学習環境を再現しています。Ethereum 風のデータジェネレーターなので、実際のデータではなく擬似的に生成されたものです。
+動画教材をそのものを保存しているわけではありません。上記のUdemyのコースでは、データウェアハウスとしてSnowflake、データ取得元としてS3のEthereumトランザクションデータを使用しています。ただ、動画教材の内容が非常に充実している一方で、Snowflakeの30日間の無料枠では収まりきらなかったため、代わりにDocker の PostgreSQL をデータウェアハウスとして、 S3から取得しているEthereumのトランザクションデータを、模擬Ethereumデータジェネレーターを利用することで、学習環境を再現しています。模擬Ethereumデータジェネレーターなので、実際のデータではなく擬似的に生成されたものです。
 
 
-## 起動
+## 模擬Ethereumデータジェネレーターの使い方
 
 初回は、現在の分を含む直近 1440 分（約 1 日）を入れます。`transactions` は 1 分あたり 4 件です。2 回目以降は、その実行時刻の分だけを追加します。同じ分がすでにあれば何もしません。
 
@@ -14,9 +14,6 @@ docker compose up -d
 uv sync --group dbt
 uv run eth-generate
 ```
-
-
-## cron
 
 1 分単位で動かしたいときは、cron に下記の通り、追加します。
 
@@ -38,7 +35,7 @@ uv run eth-generate --minutes 4320
 uv run eth-generate --at 2026-11-15T17:30:00 --force
 ```
 
-## データの説明
+## 模擬Ethereumデータの説明
 
 実際のデータを模してはいますが、実際のデータとは生成ルールが異なります。あくまでもUdemyの動画教材を進めるための模擬データです。
 
