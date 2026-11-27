@@ -1,20 +1,41 @@
 services:
   postgres:
     image: postgres:16
+    container_name: eth-postgres
     environment:
+      TZ: ${TZ:-Asia/Tokyo}
       POSTGRES_USER: dbt
-      POSTGRES_PASSWORD: dbt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: eth
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dbt -d eth"]
+      test: [ "CMD-SHELL", "pg_isready -U dbt -d eth" ]
       interval: 2s
       timeout: 5s
       retries: 30
+    networks:
+      - eth-network
+
+  generator:
+    build:
+      context: .
+      dockerfile: docker/generator/Dockerfile
+    profiles: [ "job" ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LAKE_DATABASE_URL: postgresql://dbt:${POSTGRES_PASSWORD}@postgres:5432/eth
+    networks:
+      - eth-network
+
+networks:
+  eth-network:
+    name: eth-network
 
 volumes:
   pgdata:

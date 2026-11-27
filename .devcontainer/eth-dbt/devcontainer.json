@@ -1,0 +1,19 @@
+{
+  "name": "eth-dbt",
+  "dockerComposeFile": "compose.yml",
+  "service": "dbt",
+  "workspaceFolder": "/workspaces/dbt-certification-course",
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "bash .devcontainer/eth-dbt/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "innoverio.vscode-dbt-power-user"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/dbt-certification-course/eth/.venv/bin/python",
+        "dbt.dbtPythonPathOverride": "/workspaces/dbt-certification-course/eth/.venv/bin/python"
+      }
+    }
+  }
+}

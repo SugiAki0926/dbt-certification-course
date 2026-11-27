@@ -19,6 +19,9 @@ logs/
 ref-data/
 ref-doc/
 
+# ローカルの秘密情報
+.env
+
 # OS
 .DS_Store
 .vscode/

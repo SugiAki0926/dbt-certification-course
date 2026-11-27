@@ -5,34 +5,48 @@ Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt
 動画教材をそのものを保存しているわけではありません。上記のUdemyのコースでは、データウェアハウスとしてSnowflake、データ取得元としてS3のEthereumトランザクションデータを使用しています。ただ、動画教材の内容が非常に充実している一方で、Snowflakeの30日間の無料枠では収まりきらなかったため、代わりにDocker の PostgreSQL をデータウェアハウスとして、 S3から取得しているEthereumのトランザクションデータを、模擬Ethereumデータジェネレーターを利用することで、学習環境を再現しています。模擬Ethereumデータジェネレーターなので、実際のデータではなく擬似的に生成されたものです。
 
 
-## 模擬Ethereumデータジェネレーターの使い方
+## 起動
 
-初回は、現在の分を含む直近 1440 分（約 1 日）を入れます。`transactions` は 1 分あたり 4 件です。2 回目以降は、その実行時刻の分だけを追加します。同じ分がすでにあれば何もしません。
+Postgres を上げてから、dbt 用 Dev Container を開きます。データ生成は別コンテナで、必要なときだけ実行します。
 
 ```bash
+cp .env.example .env   # 初回だけ。パスワードを書き換える
 docker compose up -d
-uv sync --group dbt
-uv run eth-generate
+```
+
+Cursor では `.devcontainer/eth-dbt/devcontainer.json` で開き直します。コンテナの中では次で dbt を実行します。
+
+```bash
+cd eth
+uv run dbt run
+```
+
+## 模擬Ethereumデータジェネレーターの使い方
+
+初回は、実行した日の 0:00 から、その実行時刻の分までを入れます。`transactions` は 1 分あたり 4 件です。2 回目以降は、その実行時刻の分だけを追加します。同じ分がすでにあれば何もしません。
+
+```bash
+docker compose --profile job run --rm generator
 ```
 
 1 分単位で動かしたいときは、cron に下記の通り、追加します。
 
 ```cron
-* * * * * cd /<abs_path>/dbt-certification-course && uv run eth-generate >> logs/generate.log 2>&1
+* * * * * /<abs_path>/dbt-certification-course/run_generator.sh
 ```
 
-`logs/` ディレクトリを先に作ってください。PC が止まっていた分は埋まりません。起動した分だけが入ります。
+出力は `logs/generate.log` に追記されます。PC が止まっていた分は埋まりません。起動した分だけが入ります。Docker が動いている必要があります。
 
 複数日ほしいときは、初回の前に分数を指定します。
 
 ```bash
-uv run eth-generate --minutes 4320
+docker compose --profile job run --rm generator --minutes 4320
 ```
 
 特定の分だけ作り直すときは `--at` と `--force` を使います。
 
 ```bash
-uv run eth-generate --at 2026-11-15T17:30:00 --force
+docker compose --profile job run --rm generator --at 2026-11-27T17:30:00 --force
 ```
 
 ## 模擬Ethereumデータの説明
@@ -50,7 +64,7 @@ uv run eth-generate --at 2026-11-15T17:30:00 --force
 | 2 | contract creation | `to_address = 'None'`。`contracts` に子行を生成 |
 | 3 | other | 子行なし |
 
-`transactions.value` は plain ETH 以外、contract creation を含めてすべて 0 です。other の `input` の先頭 4 バイトは `md5(block_number)` 由来で、`a9059cbb` と重ならないことは検査していません。子行を作るかどうかは、この `input` ではなく上の余りで決まります。
+`transactions.value` は送った ETH の wei です。plain ETH は常に 0 より大きいです。token transfer は `block_number` が 13 の倍数、contract creation は 3 の倍数、other は 6 の倍数のときだけ 0 より大きく、それ以外は 0 です。この割合は、実データの 2026-11-14 で各分類の `value > 0` が約 7.7%、35%、15% だったことに合わせています。0 より大きいときの大きさは、どの分類も `(1 + block_number % 8) * 1e15` です。other の `input` の先頭 4 バイトは `md5(block_number)` 由来で、`a9059cbb` と重ならないことは検査していません。子行を作るかどうかは、この `input` ではなく上の余りで決まります。
 
 ### transactions
 
@@ -62,7 +76,7 @@ uv run eth-generate --at 2026-11-15T17:30:00 --force
 | hash | text | 取引ハッシュ。`0x` と 16 進 64 桁 |
 | input | text | 呼び出しデータ。plain ETH は `0x` |
 | nonce | bigint | 同じ送信者の既存最大値に続く連番。1 回の生成の中では時刻・取引順に付与する。過去分の追加や再生成では、全体の時刻順と一致しない場合がある |
-| value | double precision | 送った ETH の wei。plain ETH 以外は 0 |
+| value | double precision | 送った ETH の wei。plain ETH は常に 0 より大きい。token transfer はブロック番号が 13 の倍数、contract creation は 3 の倍数、other は 6 の倍数のときだけ 0 より大きい |
 | block_number | bigint | ブロック番号。空の状態では 26410000 から、既存データがあるときはその最大値の続き。過去分を後から追加すると、時刻が古いのに番号が大きくなる |
 | block_hash | text | ブロックハッシュ。`0x` と 16 進 64 桁 |
 | transaction_index | bigint | ブロック内の順番。0 から |

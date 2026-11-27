@@ -1,5 +1,4 @@
 CREATE SCHEMA IF NOT EXISTS lake;
-CREATE SCHEMA IF NOT EXISTS dev;
 
 CREATE TABLE IF NOT EXISTS lake.transactions (
     gas bigint,

@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: eth
+    database: eth
+    schema: lake
+    tables:
+      - name: transactions
+      - name: contracts
+      - name: token_transfers

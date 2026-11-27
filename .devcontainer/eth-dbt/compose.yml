@@ -1,0 +1,21 @@
+# PostgreSQL 用 docker-compose.yml とは別。eth-network は作らず、既存に参加する。
+services:
+  dbt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eth-dbt
+    working_dir: /workspaces/dbt-certification-course
+    volumes:
+      - ../..:/workspaces/dbt-certification-course
+    env_file:
+      - ../../.env
+    environment:
+      DBT_PROFILES_DIR: /workspaces/dbt-certification-course/eth
+    command: sleep infinity
+    networks:
+      - eth-network
+
+networks:
+  eth-network:
+    external: true

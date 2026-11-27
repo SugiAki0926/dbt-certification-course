@@ -20,7 +20,6 @@ TOKEN_ADDRESSES = (
     "0x514910771af9ca656af840dff83e8264ecf986ca",  # LINK
 )
 FIRST_BLOCK_NUMBER = 26_410_000
-DEFAULT_BACKFILL_MINUTES = 1440
 LOCK_KEY = 864_213
 
 DDL_STATEMENTS = (
@@ -196,6 +195,9 @@ priced AS (
         END AS gas,
         CASE
             WHEN addressed.category_id = 0
+                OR (addressed.category_id = 1 AND mod(addressed.block_number, 13) = 0)
+                OR (addressed.category_id = 2 AND mod(addressed.block_number, 3) = 0)
+                OR (addressed.category_id = 3 AND mod(addressed.block_number, 6) = 0)
                 THEN ((1 + mod(addressed.block_number, 8)) * 1000000000000000)::double precision
             ELSE 0::double precision
         END AS value,
@@ -421,8 +423,10 @@ def resolve_window(
 ) -> tuple[datetime, datetime]:
     """挿入対象の開始分と終了分（両端を含む）を決める。"""
     end = (at or datetime.now()).replace(second=0, microsecond=0)
+    if minutes is None and at is None and lake_is_empty(connection):
+        return end.replace(hour=0, minute=0, second=0, microsecond=0), end
     if minutes is None:
-        minutes = 1 if at is not None or not lake_is_empty(connection) else DEFAULT_BACKFILL_MINUTES
+        minutes = 1
     if minutes < 1:
         raise ValueError("minutes は 1 以上にしてください。")
     start = end - timedelta(minutes=minutes - 1)

@@ -11,7 +11,7 @@ import psycopg
 
 from eth_generator.generate import connect_and_generate
 
-DEFAULT_DSN = "postgresql://dbt:dbt@localhost:5433/eth"
+DEFAULT_DSN = "postgresql://dbt@localhost:5433/eth"
 
 
 def main() -> None:
@@ -21,11 +21,11 @@ def main() -> None:
     parser.add_argument(
         "--minutes",
         type=int,
-        help="終了分から遡る分数。省略時は、空の lake なら 1440、それ以外は 1。",
+        help="終了分から遡る分数。省略時は、空の lake なら実行日の 0:00 から現在分まで、それ以外は 1。",
     )
     parser.add_argument(
         "--at",
-        help="対象の終了分。例: 2026-11-15T17:30:00。省略時は現在時刻の分。",
+        help="対象の終了分。例: 2026-11-27T17:30:00。省略時は現在時刻の分。",
     )
     parser.add_argument(
         "--transactions-per-minute",
