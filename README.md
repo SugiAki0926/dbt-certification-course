@@ -7,18 +7,18 @@ Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt
 
 ## 起動
 
-Postgres を上げてから、dbt 用 Dev Container を開きます。データ生成は別コンテナで、必要なときだけ実行します。
+Postgres を上げてから、dbt 用 Dev Container を開きます。
 
 ```bash
-cp .env.example .env   # 初回だけ。パスワードを書き換える
+cp .env.example .env
 docker compose up -d
 ```
 
-Cursor では `.devcontainer/eth-dbt/devcontainer.json` で開き直します。コンテナの中では次で dbt を実行します。
+DevContainerで dbt を実行します。
 
 ```bash
 cd eth
-uv run dbt run
+uv run dbt debug
 ```
 
 ## 模擬Ethereumデータジェネレーターの使い方
