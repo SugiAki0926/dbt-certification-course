@@ -1,6 +1,6 @@
 # ローカル dbt 学習環境
 
-Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt-analytics-engineering-certification-prep-hands-on/)の学習を進めるための環境を構築するためのリポジトリです。
+Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt-analytics-engineering-certification-prep-hands-on/)の学習を進めるための環境を構築し、学習を進めるためのリポジトリです。
 
 動画教材をそのものを保存しているわけではありません。上記のUdemyのコースでは、データウェアハウスとしてSnowflake、データ取得元としてS3のEthereumトランザクションデータを使用しています。ただ、動画教材の内容が非常に充実している一方で、Snowflakeの30日間の無料枠では収まりきらなかったため、代わりにDocker の PostgreSQL をデータウェアハウスとして、 S3から取得しているEthereumのトランザクションデータを、模擬Ethereumデータジェネレーターを利用することで、学習環境を再現しています。模擬Ethereumデータジェネレーターなので、実際のデータではなく擬似的に生成されたものです。
 
