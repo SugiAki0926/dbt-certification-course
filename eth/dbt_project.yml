@@ -10,11 +10,28 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
+flags:
+  fail-fast: true
+
 clean-targets:
   - "target"
   - "dbt_packages"
+
+# dev_staticというスキーマが作成される
+# seeds:
+#   +schema: static
 
 models:
   eth:
     +materialized: table
     +tags: ['eth', 'crypto']
+    marts:
+      +tags:
+      - looker
+      - report
+
+
+vars:
+  token_table_name_var: 'tron'
+  token_address_var: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  token_decimals_var: '6'

@@ -133,4 +133,4 @@ contract creation の取引で作られたコントラクトです。`address` �
 | date | date | 親と同じ |
 | last_modified | timestamp | 親と同じ |
 
-`lake.contracts_clone` は `contracts` の全件コピーです。S3 には無く、教材の audit helper が二つの source を比べるために置いてあります。
+教材の audit helper で使う `lake.contracts_clone` はジェネレーターでは作りません。Snowflake の `CLONE` の代わりに、`CREATE TABLE lake.contracts_clone AS SELECT * FROM lake.contracts;` で自分で作ってください。

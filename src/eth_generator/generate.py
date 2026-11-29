@@ -77,11 +77,6 @@ DDL_STATEMENTS = (
     )
     """,
     """
-    CREATE TABLE IF NOT EXISTS lake.contracts_clone (
-        LIKE lake.contracts INCLUDING ALL
-    )
-    """,
-    """
     CREATE UNIQUE INDEX IF NOT EXISTS transactions_hash_idx
         ON lake.transactions (hash)
     """,
@@ -346,12 +341,6 @@ FROM new_tx
 WHERE category_id = 2
 """
 
-REFRESH_CLONE = """
-TRUNCATE lake.contracts_clone;
-INSERT INTO lake.contracts_clone
-SELECT * FROM lake.contracts
-"""
-
 DELETE_STATEMENTS = (
     """
     DELETE FROM lake.token_transfers
@@ -460,7 +449,6 @@ def generate(
     connection.execute(COPY_TRANSACTIONS)
     transfers = connection.execute(COPY_TOKEN_TRANSFERS).rowcount
     contracts = connection.execute(COPY_CONTRACTS).rowcount
-    connection.execute(REFRESH_CLONE)
     counts = connection.execute(
         """
         SELECT

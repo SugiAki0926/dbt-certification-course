@@ -49,10 +49,6 @@ CREATE TABLE IF NOT EXISTS lake.contracts (
     last_modified timestamp
 );
 
-CREATE TABLE IF NOT EXISTS lake.contracts_clone (
-    LIKE lake.contracts INCLUDING ALL
-);
-
 CREATE UNIQUE INDEX IF NOT EXISTS transactions_hash_idx
     ON lake.transactions (hash);
 

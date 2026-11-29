@@ -6,7 +6,11 @@
     )
 }}
 
-with token_transfers_agg as (
+
+with transactions as (
+    select * from {{ ref('stg_transactions') }}
+),
+token_transfers_agg as (
     SELECT
         transaction_hash,
         count(*) as token_transfers_count
@@ -32,7 +36,7 @@ SELECT
         when t.input = '0x' and t.value > 0 then 'plain_eth_transfer'
         else 'normal'
     end as transaction_category
-from {{ ref('stg_transactions') }} as t
+from transactions as t
 
 left join token_transfers_agg as tt
 on t.hash = tt.transaction_hash

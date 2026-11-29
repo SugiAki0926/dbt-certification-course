@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: Transactions in the Ethereum blockchain
+    columns:
+      - name: hash
+        description: >
+          The hash of the transaction1
+          The hash of the transaction2
+        data_tests:
+          - unique
+          - not_null
