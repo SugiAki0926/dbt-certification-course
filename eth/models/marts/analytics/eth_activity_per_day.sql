@@ -6,7 +6,7 @@ SELECT
 date,
 transaction_category,
 count(*) as tx_count,
-{{ conversion('value', 18) }} as sum_eth_value
+{{ conversion('value', 18) }} as eth_value
 from
     {{ ref('stg_transactions_enriched') }}
 group by

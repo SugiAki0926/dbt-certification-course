@@ -1,4 +1,6 @@
 
 target/
+state_target_path/
+state/
 dbt_packages/
 logs/
