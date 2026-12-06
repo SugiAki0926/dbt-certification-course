@@ -30,8 +30,11 @@ models:
       - looker
       - report
       +schema: marts
-      +post-hook:
-        - "{{ create_latest_version_view() }}"
+
+      analytics:
+        +post-hook:
+          - "{{ create_latest_version_view() }}"
+      fraud:
 
 
 vars:

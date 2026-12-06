@@ -1,0 +1,9 @@
+groups:
+  - name: analytics_engineering
+    owner:
+      name: analytics_engineering
+      email: analytics_engineering@example.com
+  - name: fraud_risk
+    owner:
+      name: fraud_risk
+      email: fraud_risk@example.com
