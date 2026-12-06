@@ -11,3 +11,38 @@ models:
         data_tests:
           - unique
           - not_null
+
+  - name: stablecoin_activity_per_day
+    latest_version: 1
+    config:
+      contract:
+        enforced: true
+        alias_types: true
+    columns:
+      - name: date
+        data_type: date
+        description: ""
+
+      - name: token_address
+        data_type: text
+        description: ""
+
+      - name: type
+        data_type: text
+        description: ""
+
+      - name: symbol
+        data_type: text
+        description: ""
+
+      - name: total_usd_value
+        data_type: double precision
+        description: ""
+    versions:
+      - v: 1
+        deprecation_date: 2026-12-31
+
+      - v: 2
+        columns:
+          - include: all
+            exclude: [token_address, symbol]

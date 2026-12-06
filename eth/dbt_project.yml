@@ -29,6 +29,9 @@ models:
       +tags:
       - looker
       - report
+      +schema: marts
+      +post-hook:
+        - "{{ create_latest_version_view() }}"
 
 
 vars:

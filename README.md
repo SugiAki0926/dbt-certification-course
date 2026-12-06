@@ -2,12 +2,20 @@
 
 Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt-analytics-engineering-certification-prep-hands-on/)の学習を進めるための環境を構築し、学習を進めるためのリポジトリです。
 
-動画教材をそのものを保存しているわけではありません。上記のUdemyのコースでは、データウェアハウスとしてSnowflake、データ取得元としてS3のEthereumトランザクションデータを使用しています。ただ、動画教材の内容が非常に充実している一方で、Snowflakeの30日間の無料枠では収まりきらなかったため、代わりにDocker の PostgreSQL をデータウェアハウスとして、 S3から取得しているEthereumのトランザクションデータを、模擬Ethereumデータジェネレーターを利用することで、学習環境を再現しています。模擬Ethereumデータジェネレーターなので、実際のデータではなく擬似的に生成されたものです。
+動画教材をそのものを保存しているわけではありません。上記のUdemyのコースでは、データウェアハウスとしてSnowflake、データ取得元としてS3のEthereumトランザクションデータを使用しています。
+
+ただ、動画教材の内容が非常に充実している一方で、Snowflakeの30日間の無料枠では収まりきらなかったため、代わりにDocker の PostgreSQL をデータウェアハウスとして、 S3から取得しているEthereumのトランザクションデータを、模擬Ethereumデータジェネレーターを利用することで、学習環境を再現しています。
+模擬Ethereumデータジェネレーターなので、実際のデータではなく擬似的に生成されたものです。
+
+また、環境を変更したことにより下記の講座は再現できていません。
+
+- python関数やSnowflakeロールの部分は非対応です。
+- 環境の分離について、教材（Snowflake）では `dev` と `prod` を別データベース（`DBT` / `PROD`）に分けていますが、PostgreSQL は別データベース間の参照ができないため、`dbname: eth` を共通にして `schema: dev` と `schema: prod` で分けています。
 
 
 ## 起動
 
-Postgres を上げてから、dbt 用 Dev Container を開きます。
+Postgres を起動してから、dbt 用 Dev Container を開きます。
 
 ```bash
 cp .env.example .env
