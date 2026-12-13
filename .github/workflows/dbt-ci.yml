@@ -28,7 +28,6 @@ jobs:
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
-        # ports / options では secrets・vars が使えない（GitHub の制限）
         ports:
           - 5432:5432
         options: >-
@@ -38,7 +37,10 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - name: checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -51,10 +53,19 @@ jobs:
           sudo apt-get install -y postgresql-client
           pip install dbt-core==1.10.15 dbt-postgres==1.10.2
 
-      - name: Init schema & dbt build
+      - name: Initialize Postgres schema
         working-directory: .
         run: |
           PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f docker/init.sql
-          cd eth
-          dbt deps
-          dbt build --target ci --empty --no-partial-parse
+
+      - name: Install dbt deps
+        run: dbt deps
+
+      - name: Run dbt debug
+        run: dbt debug --target ci
+
+      - name: Run dbt seed
+        run: dbt seed --target ci
+
+      - name: Run dbt
+        run: dbt build --target ci --empty --no-partial-parse
