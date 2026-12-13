@@ -1,0 +1,12 @@
+eth:
+  target: ci
+  outputs:
+    ci:
+      dbname: eth
+      host: localhost
+      pass: "{{ env_var('POSTGRES_PASSWORD') }}"
+      port: 5432
+      schema: ci
+      threads: 1
+      type: postgres
+      user: dbt
