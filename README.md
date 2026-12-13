@@ -11,6 +11,7 @@ Udemyの[The Complete dbt Certification Course](https://www.udemy.com/course/dbt
 
 - python関数やSnowflakeロールの部分は非対応です。
 - 環境の分離について、教材（Snowflake）では `dev` と `prod` を別データベース（`DBT` / `PROD`）に分けていますが、PostgreSQL は別データベース間の参照ができないため、`dbname: eth` を共通にして `schema: dev` と `schema: prod` で分けています。
+- CICDのセクションでは、Github ActionsでCI環境がdev,prodが存在するSnowflake環境で実行していますが、本リポジトリではDcoker内のPostgreSQLで動くため、ci用のPostgreSQLでciを動かすだけしかできず、SlimCIについても参考程度です。
 
 
 ## 起動

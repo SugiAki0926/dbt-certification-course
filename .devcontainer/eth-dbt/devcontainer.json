@@ -15,5 +15,8 @@
         "dbt.dbtPythonPathOverride": "/workspaces/dbt-certification-course/eth/.venv/bin/python"
       }
     }
+  },
+  "remoteEnv": {
+    "USER": "${localEnv:USER}"
   }
 }

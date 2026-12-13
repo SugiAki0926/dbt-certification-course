@@ -1,4 +1,4 @@
-name: dbt CI
+name: dbt CI2
 
 on:
   pull_request:
@@ -14,26 +14,33 @@ jobs:
         working-directory: eth
 
     env:
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
       DBT_PROFILES_DIR: ${{ github.workspace }}/eth/.dbt
+      DBT_SCHEMA: ci_${{ github.event.pull_request.number }}
 
     services:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: dbt
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          POSTGRES_DB: eth
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U dbt -d eth"
+          --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - name: checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -46,10 +53,19 @@ jobs:
           sudo apt-get install -y postgresql-client
           pip install dbt-core==1.10.15 dbt-postgres==1.10.2
 
-      - name: Init schema & dbt build
+      - name: Initialize Postgres schema
         working-directory: .
         run: |
-          PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U dbt -d eth -f docker/init.sql
-          cd eth
-          dbt deps
-          dbt build --target ci --empty --no-partial-parse
+          PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f docker/init.sql
+
+      - name: Install dbt deps
+        run: dbt deps
+
+      - name: Run dbt debug
+        run: dbt debug --target ci
+
+      - name: Run dbt seed
+        run: dbt seed --target ci
+
+      - name: Run dbt
+        run: dbt build --target ci --empty --no-partial-parse
