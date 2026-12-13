@@ -2,11 +2,11 @@ eth:
   target: ci
   outputs:
     ci:
-      dbname: eth
+      dbname: "{{ env_var('POSTGRES_DB') }}"
       host: localhost
       pass: "{{ env_var('POSTGRES_PASSWORD') }}"
-      port: 5432
+      port: "{{ env_var('POSTGRES_PORT') | as_number }}"
       schema: ci
       threads: 1
       type: postgres
-      user: dbt
+      user: "{{ env_var('POSTGRES_USER') }}"

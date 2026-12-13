@@ -14,20 +14,23 @@ jobs:
         working-directory: eth
 
     env:
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
       DBT_PROFILES_DIR: ${{ github.workspace }}/eth/.dbt
 
     services:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: dbt
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          POSTGRES_DB: eth
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
         ports:
-          - 5432:5432
+          - ${{ secrets.POSTGRES_PORT }}:5432
         options: >-
-          --health-cmd "pg_isready -U dbt -d eth"
+          --health-cmd "pg_isready -U ${{ secrets.POSTGRES_USER }} -d ${{ secrets.POSTGRES_DB }}"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -49,7 +52,7 @@ jobs:
       - name: Init schema & dbt build
         working-directory: .
         run: |
-          PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U dbt -d eth -f docker/init.sql
+          PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f docker/init.sql
           cd eth
           dbt deps
           dbt build --target ci --empty --no-partial-parse
