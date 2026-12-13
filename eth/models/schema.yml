@@ -1,6 +1,12 @@
 version: 2
 
 models:
+  - name: stg_transactions_enriched
+    columns:
+      - name: value
+        data_tests:
+          - assert_value_amount_is_positive:
+              field_name: block_number
   - name: stg_transactions
     description: Transactions in the Ethereum blockchain
     columns:
@@ -46,3 +52,24 @@ models:
         columns:
           - include: all
             exclude: [token_address, symbol]
+
+
+unit_tests:
+  - name: test_is_valid_transaction_category_breakdown
+    model: stg_transactions_enriched
+    overrides:
+      macros:
+        # unit test this model in "full refresh" mode
+        is_incremental: false
+    given:
+      - input: ref('stg_transactions')
+        rows:
+          - {receipt_contract_address: 'bla'}
+
+      - input: ref('stg_token_transfers')
+        rows:
+          - {transaction_hash: 'bla'}
+
+    expect:
+      rows:
+        - {transaction_category: 'contract_creation'}

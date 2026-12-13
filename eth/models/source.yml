@@ -5,8 +5,12 @@ sources:
     database: eth
     schema: lake
     tables:
-      - name: transactions
       - name: contracts
       - name: contracts_clone
       - name: contracts_clone_self
       - name: token_transfers
+      - name: transactions
+        columns:
+          - name: hash
+            data_tests:
+              - unique
